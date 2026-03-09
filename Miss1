@@ -1,0 +1,40 @@
+from flask import Flask, render_template, request, jsonify
+import openai  # Ba Gemini API use korte paren
+import datetime
+
+app = Flask(__name__)
+
+# Mock Database (Asol project-e SQL ba ChromaDB use korun)
+memory_store = []
+
+def get_ai_response(user_input):
+    # System Instruction: Hinglish focus & Memory
+    system_prompt = f"""
+    You are a high-quality Anime AI Assistant. 
+    Language: Strictly respond in Hindi using English letters (Hinglish).
+    Personality: Loyal, smart, and helpful. 
+    Context: User's previous messages: {memory_store[-5:]}
+    Current Time: {datetime.datetime.now()}
+    Always provide correct information using Google/Internet logic.
+    """
+    
+    # Ekhane API call hobe (Gemini/OpenAI)
+    # Prothombarer jonyo ami ekta sample response dichhi:
+    response_text = f"Ji [Owner], aapka message mujhe mil gaya: '{user_input}'. Main ise yaad rakhungi aur aapki help karungi!"
+    
+    # Memory-te save kora
+    memory_store.append({"user": user_input, "bot": response_text})
+    return response_text
+
+@app.route('/')
+def index():
+    return render_template('index.html')
+
+@app.route('/chat', methods=['POST'])
+def chat():
+    user_msg = request.json.get("message")
+    bot_res = get_ai_response(user_msg)
+    return jsonify({"reply": bot_res})
+
+if __name__ == "__main__":
+    app.run(debug=True)
